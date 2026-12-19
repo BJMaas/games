@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hull Cleaner: the biofouling budget game</title>
+<meta name="claude:search" content="A management game about cleaning a biofouled ship hull in harbour as cheaply as possible. Choose between diver scraping, a hull crawler robot, high-pressure jetting or drydocking for four vessels, balancing day rates, mobilisation, idle cost, coating repair and Rijkswaterstaat fines for releasing invasive species. Marine biofouling, hull cleaning simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef3f6;--card:#fff;--fg:#10222e;--mut:#5b7080;--line:#cfdbe3;--acc:#0b7a9e;--bad:#c4392d;--ok:#1f8a5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1820;--card:#15262f;--fg:#e6f0f5;--mut:#8fa6b4;--line:#27404d;--acc:#35b5dc;--bad:#ef6a5e;--ok:#3cc58a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1820;--card:#15262f;--fg:#e6f0f5;--mut:#8fa6b4;--line:#27404d;--acc:#35b5dc;--bad:#ef6a5e;--ok:#3cc58a;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:560px;margin:0 auto;padding:14px 12px 30px}
+h1{font-size:1.5rem;margin:4px 0}h2{font-size:1.1rem;margin:14px 0 6px}
+p{margin:0 0 10px;color:var(--mut);font-size:.92rem}
+button{font:inherit;color:inherit;cursor:pointer}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px}
+.card b{font-size:1.02rem}.card small{display:block;color:var(--mut);margin-top:3px;font-size:.82rem;line-height:1.35}
+.card.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.card.dis{opacity:.45}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 11px;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
+.stats div{background:var(--card);border-radius:11px;padding:8px;text-align:center;font-size:.75rem;color:var(--mut)}
+.stats b{display:block;font-size:1.05rem;color:var(--fg)}
+svg{width:100%;height:auto;border-radius:14px;display:block}
+.seg{display:flex;gap:6px;margin-bottom:8px}.seg button{flex:1;padding:9px 4px;border:2px solid var(--line);background:var(--card);border-radius:10px;font-size:.88rem}
+.seg button.sel{border-color:var(--acc);background:var(--acc);color:#fff}
+.go{display:flex;gap:8px;margin:10px 0}.go button{flex:1;padding:13px 6px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:.98rem}
+.go button:disabled{opacity:.4}
+.log{font-size:.82rem;color:var(--mut);line-height:1.5;margin-top:6px}.log .f{color:var(--bad);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.95rem}td{padding:6px 0;border-bottom:1px solid var(--line)}td+td{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:2.2rem;letter-spacing:4px;text-align:center;margin:8px 0}
+</style></head><body><div id="app"></div>
+<script>
+const V={
+tug:{n:"Harbour tug",e:"⚓",a:800,s:.3,i:3500,k:1,d:.5,col:"#b8372e",t:"Laid up for months. Mostly barnacles, small hull."},
+feeder:{n:"Container feeder",e:"🚢",a:4500,s:.5,i:14000,k:1,d:1,col:"#2b5c8a",t:"Every day in port costs a fortune in lost schedule."},
+bulk:{n:"Bulk carrier",e:"🛳️",a:9000,s:.35,i:9000,k:1,d:1.6,col:"#3c3f45",t:"Enormous hull area. Docking is pricey, but so is time."},
+yacht:{n:"Superyacht",e:"⛵",a:1200,s:.8,i:6000,k:3,d:.7,col:"#e9edf0",t:"Foul-release coating: scraping ruins it. Mostly slime."}};
+const T={
+dive:{n:"Divers: scraping & brushing",e:"🤿",day:2800,mob:500,rs:700,rh:220,ps:.03,ph:.18,ds:2,dh:8,risk:"high",dmg:"medium",x:"15% of days lost to poor visibility"},
+robot:{n:"Crawler robot with capture",e:"🤖",day:4500,mob:6000,rs:1500,rh:120,ps:.005,ph:.02,ds:.5,dh:2,risk:"very low",dmg:"low",x:"struggles with barnacles"},
+jet:{n:"High-pressure water jetting",e:"💦",day:3500,mob:2000,rs:900,rh:350,ps:.02,ph:.08,ds:3,dh:18,risk:"medium",dmg:"high",x:"strips coating on hard fouling"},
+dock:{n:"Drydock",e:"🏗️",day:6000,mob:40000,rs:3000,rh:1800,ps:0,ph:0,ds:1,dh:6,risk:"none",dmg:"low",x:"cleans everything left, 2 days docking/undocking"}};
+const $=document.getElementById("app");
+const M=x=>"€"+Math.round(x).toLocaleString("en");
+let G,best={};try{best=JSON.parse(localStorage.getItem("hc")||"{}")||{}}catch(e){}
+const FINE=37500;
+function par(v){const S=v.a*v.s,H=v.a-S;let b=1e12;
+ for(const k in T){const t=T[k];let c;
+  if(k=="dock"){const d=Math.ceil(S/t.rs+H/t.rh)+2;c=t.mob*v.d+d*(t.day*v.d+v.i)+(S*t.ds+H*t.dh)*v.k}
+  else{const a=S/t.rs,h=H/t.rh,d=(a+h)/(k=="dive"?.85:1);c=d*(t.day+v.i)+t.mob+(a*t.ps+h*t.ph)*FINE+(S*t.ds+H*t.dh)*v.k}
+  b=Math.min(b,c)}return b}
+function home(){
+ $.innerHTML=`<h1>Hull Cleaner 🧽</h1><p>The ship is in the harbour, badly fouled. Clean it as cheaply as you can. Watch the day rates, the idle cost, the coating damage and Rijkswaterstaat.</p>`+
+ Object.keys(V).map(k=>{const v=V[k];return`<button class="card" data-a="start" data-v="${k}"><b>${v.e} ${v.n}</b><small>${v.a.toLocaleString("en")} m² · ${Math.round(v.s*100)}% slime / ${Math.round((1-v.s)*100)}% barnacles · idle cost ${M(v.i)}/day<br>${v.t}${best[k]?`<br><b>Best: ${M(best[k])}</b>`:""}</small></button>`}).join("");
+}
+function start(k){const v=V[k],S=v.a*v.s,H=v.a-S,o=[...Array(36).keys()].sort(()=>Math.random()-.5);
+ G={k,v,S,H,S0:S,H0:H,day:0,c:{ops:0,mob:0,idle:0,fine:0,rep:0},used:new Set(),tech:"dive",tgt:"b",log:[],rank:o.map((x,i)=>o.indexOf(i)),nH:Math.round(36*(1-v.s)),done:false};
+ G.nS=36-G.nH;game()}
+const cs=i=>{const r=G.rank[i];if(r<G.nH)return r<Math.ceil(G.nH*G.H/G.H0)?2:0;return r-G.nH<Math.ceil(G.nS*G.S/G.S0)?1:0};
+function hull(){let r="";
+ for(let i=0;i<36;i++){const x=12+(i%12)*23,y=42+Math.floor(i/12)*20,s=cs(i);
+  r+=`<rect x="${x}" y="${y}" width="23" height="20" fill="${s==2?"#7a6650":s==1?"#7fa04a":G.v.col}"/>`;
+  if(s==2)r+=`<circle cx="${x+6}" cy="${y+6}" r="3" fill="#e8e0d0"/><circle cx="${x+15}" cy="${y+13}" r="3" fill="#e8e0d0"/><circle cx="${x+16}" cy="${y+5}" r="2" fill="#e8e0d0"/>`}
+ return`<svg viewBox="0 0 300 118" role="img" aria-label="Ship hull showing remaining fouling"><rect width="300" height="118" fill="#bfe3f2"/><rect y="40" width="300" height="78" fill="#2a7ba8"/>
+ <defs><clipPath id="h"><path d="M12,42H262Q292,44 294,58Q280,100 230,102H40Q16,100 12,42Z"/></clipPath></defs>
+ <rect x="40" y="24" width="60" height="18" fill="#dfe6ea"/><rect x="12" y="34" width="250" height="8" fill="${G.v.col}"/>
+ <g clip-path="url(#h)">${r}</g><path d="M12,42H262Q292,44 294,58Q280,100 230,102H40Q16,100 12,42Z" fill="#2a7ba8" opacity=".3"/>
+ <path d="M0,40Q20,35 40,40T80,40T120,40T160,40T200,40T240,40T280,40T320,40" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/></svg>`}
+const dots=s=>s;
+function game(){
+ const c=G.c,t=T[G.tech],sofar=c.ops+c.mob+c.idle+c.fine,dk=G.tech=="dock";
+ $.innerHTML=`<div class="top"><button class="mini" data-a="home">← Ships</button><b>${G.v.e} ${G.v.n}</b><span style="color:var(--mut)">Day ${G.day}</span></div>${hull()}
+ <div class="stats"><div><b>${M(sofar)}</b>cost so far*</div><div><b>${Math.round(G.S).toLocaleString("en")} m²</b>slime left</div><div><b>${Math.round(G.H).toLocaleString("en")} m²</b>barnacles left</div></div>
+ <p style="font-size:.78rem">*Excludes coating repairs, which are billed afterwards.</p>
+ <h2>Technique</h2>`+Object.keys(T).map(k=>{const u=T[k],sc=k=="dock"?G.v.d:1;return`<button class="card ${G.tech==k?"sel":""}" data-a="tech" data-t="${k}"><b>${u.e} ${u.n}</b><small>${M(u.day*sc)}/day${u.mob?" · start-up "+M(u.mob*sc):""}<br>slime ${u.rs} · barnacles ${u.rh} m²/day<br>Spill risk: ${u.risk} · coating damage: ${u.dmg}<br>${u.x}</small></button>`}).join("")+
+ (dk?"":`<h2>Work on</h2><div class="seg">${[["s","Slime"],["h","Barnacles"],["b","Both"]].map(x=>`<button data-a="tgt" data-g="${x[0]}" class="${G.tgt==x[0]?"sel":""}">${x[1]}</button>`).join("")}</div>`)+
+ `<div class="go">${dk?`<button data-a="dock">Dock it and finish the job</button>`:`<button data-a="run" data-n="1">Work 1 day</button><button data-a="run" data-n="5">Work 5 days</button>`}</div>
+ <div class="log">${G.log.slice(-6).reverse().map(l=>`<div class="${l[0]=="!"?"f":""}">${l[0]=="!"?l.slice(1):l}</div>`).join("")}</div>`;
+}
+function log(m){G.log.push(m)}
+function work(){
+ const t=T[G.tech],v=G.v;
+ if(!G.used.has(G.tech)){G.used.add(G.tech);G.c.mob+=t.mob}
+ G.day++;G.c.ops+=t.day;G.c.idle+=v.i;
+ if(G.tech=="dive"&&Math.random()<.15){log("Day "+G.day+": poor visibility, divers lost the day.");return}
+ let g=G.tgt;if(g=="s"&&G.S<=0)g="h";if(g=="h"&&G.H<=0)g="s";
+ let a=0,b=0;
+ if(g=="s")a=Math.min(G.S,t.rs);else if(g=="h")b=Math.min(G.H,t.rh);
+ else{const n=G.S+G.H,fs=G.S/n,fh=G.H/n,cap=1/(fs/t.rs+fh/t.rh);a=Math.min(G.S,cap*fs);b=Math.min(G.H,cap*fh)}
+ G.S-=a;G.H-=b;if(G.S<.5)G.S=0;if(G.H<.5)G.H=0;
+ G.c.rep+=(a*t.ds+b*t.dh)*v.k;
+ const p=(a+b)?(a*t.ps+b*t.ph)/(a+b):0;
+ if(Math.random()<p){const f=15000+Math.random()*45000;G.c.fine+=f;log("!Day "+G.day+": Rijkswaterstaat spotted invasive species released into the harbour. Fine "+M(f))}
+}
+function finish(){
+ G.done=true;const c=G.c,tot=c.ops+c.mob+c.idle+c.fine+c.rep,p=par(G.v),r=tot/p,st=r<=.97?3:r<=1.25?2:1;
+ if(!best[G.k]||tot<best[G.k]){best[G.k]=tot;try{localStorage.setItem("hc",JSON.stringify(best))}catch(e){}}
+ const row=(a,b)=>`<tr><td>${a}</td><td>${M(b)}</td></tr>`;
+ $.innerHTML=`<h1>${G.v.e} Hull clean after ${G.day} days</h1><div class="big">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div>
+ <table>${row("Daily rates",c.ops)+row("Start-up / mobilisation",c.mob)+row("Idle ship (lost income)",c.idle)+row("Rijkswaterstaat fines",c.fine)+row("Coating repairs",c.rep)}<tr><td><b>Total</b></td><td><b>${M(tot)}</b></td></tr></table>
+ <p style="margin-top:10px">Benchmark: the best single method costs about ${M(p)} on average. ${st==3?"You beat it by combining methods or by luck.":st==2?"Close to the benchmark.":"A different approach would have been cheaper. Try another technique or a mix."}</p>
+ <p>Your best on this ship: ${M(best[G.k])}</p>
+ <div class="go"><button data-a="start" data-v="${G.k}">Play again</button><button data-a="home">Other ship</button></div>`;
+}
+$.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a=="home")home();else if(a=="start")start(b.dataset.v);
+ else if(!G||G.done)return;
+ else if(a=="tech"){G.tech=b.dataset.t;game()}
+ else if(a=="tgt"){G.tgt=b.dataset.g;game()}
+ else if(a=="run"){for(let i=0;i<+b.dataset.n&&G.S+G.H>0;i++)work();if(G.S+G.H<=0)finish();else game()}
+ else if(a=="dock"){const t=T.dock,d=G.v.d,days=Math.ceil(G.S/t.rs+G.H/t.rh)+2;
+  G.c.mob+=t.mob*d;G.c.ops+=days*t.day*d;G.c.idle+=days*G.v.i;G.c.rep+=(G.S*t.ds+G.H*t.dh)*G.v.k;G.day+=days;G.S=0;G.H=0;finish()}
+});
+home();
+</script></body></html>

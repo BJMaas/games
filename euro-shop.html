@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Euro-Slim</title>
+<meta name="claude:search" content="Dutch money maths game for children aged 8 to 10. Random shopping questions with food and toys in euros, with an option for cents: how many can you buy, is it enough, total price, change and two items together. Ten correct answers earn pocket money (zakgeld) to spend in a toy store. Piggy bank, coins, rekenen met geld.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{--bg:#fff3d6;--card:#fff;--fg:#2a2f45;--mut:#6c7390;--acc:#1f9d55;--gold:#ffc72c;--bad:#e8590c;--line:#ecdcb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c2036;--card:#282d4d;--fg:#f4f5ff;--mut:#aeb4de;--acc:#3ecf7b;--line:#3b4170;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c2036;--card:#282d4d;--fg:#f4f5ff;--mut:#aeb4de;--acc:#3ecf7b;--line:#3b4170;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;font-weight:600}
+#app{max-width:520px;margin:0 auto;padding:14px 14px 30px}
+h1{font-size:2rem;font-weight:900;margin:4px 0;text-align:center}h2{margin:6px 0 10px;font-weight:900}
+p{margin:0 0 12px;color:var(--mut)}
+button,input{font:inherit}button{font-weight:800;color:inherit;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.back{border:0;background:var(--card);border-radius:12px;padding:8px 14px}
+.pill{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800}
+.card{background:var(--card);border-radius:22px;padding:18px 16px;box-shadow:0 4px 0 var(--line)}
+.em{font-size:2.4rem;text-align:center;letter-spacing:2px;min-height:3rem}
+.qt{font-size:1.25rem;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 14px}
+.row{display:flex;gap:8px}
+#ans{flex:1;min-width:0;font-size:1.4rem;font-weight:800;text-align:center;padding:11px;border:3px solid var(--line);border-radius:16px;background:transparent;color:var(--fg)}
+#ans:focus{outline:none;border-color:var(--acc)}
+.btn{border:0;border-radius:16px;padding:13px 18px;font-size:1.1rem;background:var(--acc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.btn.w{display:block;width:100%;margin-top:10px}.btn.alt{background:var(--card);color:var(--fg)}
+.yn .btn{flex:1;font-size:1.3rem}.yn .btn:last-child{background:#e8590c}
+#fb{min-height:3em;text-align:center;font-weight:800;margin-top:12px;line-height:1.4}
+.pigw{position:relative;height:84px;text-align:center}
+.pig{font-size:4rem;line-height:84px;display:inline-block}
+.pig.hop{animation:hop .6s}.shake{animation:sh .35s}
+.coin{position:absolute;left:50%;top:-6px;font-size:1.8rem;animation:drop .9s ease-in forwards}
+@keyframes drop{from{transform:translate(-50%,-30px);opacity:1}70%{opacity:1}to{transform:translate(-50%,40px) scale(.5);opacity:0}}
+@keyframes hop{30%{transform:translateY(-22px) rotate(-8deg)}60%{transform:translateY(0) scale(1.12)}}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.coins{display:flex;justify-content:center;gap:5px;margin:2px 0 12px}
+.co{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);background:transparent}
+.co.on{background:var(--gold);border-color:#e0a800;animation:hop .5s}
+.seg{display:flex;gap:6px;margin:10px 0}.seg button{flex:1;padding:11px 4px;border:3px solid var(--line);background:var(--card);border-radius:14px}
+.seg button.sel{border-color:var(--acc);background:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.it{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 6px;text-align:center}
+.it span{display:block;font-size:2.2rem}.it small{display:block;color:var(--mut);font-size:.8rem}.it b{font-size:1.05rem}
+.it.pop{animation:hop .5s;border-color:var(--acc)}
+.ov{position:fixed;inset:0;background:rgba(20,20,50,.65);display:flex;align-items:center;justify-content:center;z-index:5;padding:20px}
+.box{background:var(--card);border-radius:26px;padding:24px 20px;text-align:center;max-width:340px;width:100%}
+.cf{position:fixed;top:-40px;z-index:6;font-size:1.6rem;pointer-events:none;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+.wal{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2;text-align:center;font-size:1.3rem;font-weight:900}
+.line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.awn{height:34px;border-radius:16px 16px 0 0;background:repeating-linear-gradient(90deg,#e03131 0 28px,#fff 28px 56px);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.sign{text-align:center;font-weight:900;font-size:1.25rem;margin:8px 0 0}
+.kp{display:flex;align-items:flex-end;gap:10px;margin:8px 0 10px}
+.keeper{font-size:4.2rem;line-height:1;flex:none}.keeper.hop{animation:hop .6s}
+.bub{position:relative;background:var(--card);border-radius:18px;padding:10px 14px;flex:1;box-shadow:0 3px 0 var(--line);font-weight:800;line-height:1.4}
+.bub:before{content:"";position:absolute;left:-9px;bottom:18px;border:10px solid transparent;border-left:0;border-right-color:var(--card)}
+:root{--shelf:#eac88f}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--shelf:#4a3b66}}:root[data-theme="dark"]{--shelf:#4a3b66}
+.shelf{background:var(--shelf);border-radius:18px;padding:6px 10px 10px;margin:10px 0}.shelf h3{margin:6px 0 2px;font-size:1rem}
+.gap{color:var(--bad)!important;font-weight:800}
+.stage{position:relative;height:190px;border-radius:18px;overflow:hidden;perspective:500px;background:linear-gradient(#bfe6ff,#e8f7ff 70%,#9ad77c 70%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .stage{background:linear-gradient(#1b2150,#343a7a 70%,#2d6a4f 70%)}}
+:root[data-theme="dark"] .stage{background:linear-gradient(#1b2150,#343a7a 70%,#2d6a4f 70%)}
+.sp{font-size:4.6rem;line-height:1;cursor:pointer}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}.tile{border:3px solid var(--line);background:var(--card);border-radius:14px;padding:6px 10px;text-align:center}
+.tile span{font-size:1.8rem;display:block}.tile small{font-size:.7rem;color:var(--mut)}.tile.sel{border-color:var(--acc)}
+.pt{position:absolute;left:50%;bottom:70px;font-size:1.4rem;pointer-events:none;animation:pb .95s ease-out forwards}
+@keyframes pb{to{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:0}}
+.a-bounce{animation:abn .7s 3}@keyframes abn{0%,100%{transform:translateY(0)}30%{transform:translateY(-100px)}50%{transform:translateY(0) scale(1.2,.8)}70%{transform:translateY(-50px)}}
+.a-drive{animation:adr 2.4s ease-in-out}@keyframes adr{0%{transform:translateX(-150px)}50%{transform:translateX(150px)}100%{transform:translateX(0)}}
+.a-fly{animation:afl 2.6s ease-in-out}@keyframes afl{0%{transform:translate(-90px,20px) rotate(-10deg)}35%{transform:translate(40px,-60px) rotate(12deg)}70%{transform:translate(-40px,-90px) rotate(-8deg)}100%{transform:none}}
+.a-launch{animation:alc 1.8s ease-in}@keyframes alc{20%{transform:translateY(4px) rotate(-3deg)}100%{transform:translateY(-230px) scale(.6);opacity:0}}
+.a-spin{animation:asp 1s 2}@keyframes asp{50%{transform:rotate(360deg) scale(1.4)}100%{transform:rotate(720deg)}}
+.a-hug{animation:ahg .6s 4}@keyframes ahg{50%{transform:scale(1.35)}}
+.a-roar{animation:arr .25s 8}@keyframes arr{0%,100%{transform:scale(1.4) translateX(-4px)}50%{transform:scale(1.5) translateX(4px)}}
+.a-kick{animation:akk 1.8s ease-in-out}@keyframes akk{0%{transform:translate(-120px,0) rotate(0)}50%{transform:translate(0,-120px) rotate(360deg)}100%{transform:translate(120px,0) rotate(720deg)}}
+.a-wiggle{animation:awg .35s 6}@keyframes awg{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+.a-pop{animation:apo .9s}@keyframes apo{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.5) rotate(8deg)}100%{transform:none}}
+.a-flip{animation:afp .7s 3}@keyframes afp{50%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.a-hover{animation:ahv 1s ease-in-out 3}@keyframes ahv{0%,100%{transform:translate(0,-40px) rotate(-6deg)}50%{transform:translate(20px,-60px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.cf{display:none}}
+</style></head><body><div id="app"></div>
+<script>
+const FOOD=[["appel","appels","🍎",1,3],["banaan","bananen","🍌",1,2],["ijsje","ijsjes","🍦",1,4],["pizza","pizza's","🍕",4,9],["pannenkoek","pannenkoeken","🥞",2,5],["donut","donuts","🍩",1,3],["koekje","koekjes","🍪",1,2],["hamburger","hamburgers","🍔",3,6],["zak popcorn","zakken popcorn","🍿",2,5],["chocoladereep","chocoladerepen","🍫",1,3],["cupcake","cupcakes","🧁",2,4],["bakje aardbeien","bakjes aardbeien","🍓",2,5]];
+const TOY=[["legoset","legosets","🧱",8,30],["knuffel","knuffels","🧸",5,15],["puzzel","puzzels","🧩",5,12],["voetbal","voetballen","⚽",7,15],["bordspel","bordspellen","🎲",10,25],["stripboek","stripboeken","📚",4,9],["kaartspel","kaartspellen","🃏",3,6],["modelauto","modelauto's","🚗",3,9],["stuiterbal","stuiterballen","🏀",1,4],["dinosaurus","dinosaurussen","🦖",4,12],["vlieger","vliegers","🪁",6,14],["tekenset","tekensets","🎨",5,15],["jojo","jojo's","🪀",2,6]];
+const ALL=[...FOOD,...TOY];
+const SHOP=[["stuiterbal","🏀",2],["springtouw","🤸",3],["kaartspel","🃏",5],["modelauto","🚗",6],["stripboek","📚",7],["dinosaurus","🦖",8],["knuffel","🧸",9],["puzzel","🧩",10],["vlieger","🪁",11],["voetbal","⚽",12],["tekenset","🎨",13],["raket","🚀",14],["legoset","🧱",15],["bordspel","🎲",18],["step","🛴",35],["skateboard","🛹",40],["drone","🚁",50],["poppenhuis","🏠",55],["treinbaan","🚂",65],["spelcomputer","🎮",90],["grote legoburcht","🏰",100],["fiets","🚲",120]];
+const OFF=[-5,25,-5,50,0];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
+const fmt=c=>"€"+(c%100==0?c/100:(c/100).toFixed(2).replace(".",","));
+let C=false,S=0,good=0,first=0,cur,tries,over,basket,items;
+const A=document.getElementById("app");
+try{const z=JSON.parse(localStorage.getItem("ez")||"{}");C=z.C===true;S=+z.S||0}catch(e){}
+const save=()=>{try{localStorage.setItem("ez",JSON.stringify({C,S}))}catch(e){}};
+const price=it=>it[3]*100+R(it[3],it[4])*100-it[3]*100+(C?pick([0,0,25,50,75]):0);
+function gen(){
+ const t=pick(["n","y","t","w","s"]),it=pick(ALL),p=price(it);let q,a,B;
+ if(t=="n"){q=R(2,Math.min(9,Math.floor(10000/p)));const e=(C?25:100)*R(0,Math.floor((p-1)/(C?25:100)));B=q*p+e;
+  return{em:it[2],txt:`Je hebt ${fmt(B)} in je portemonnee. Een ${it[0]} kost ${fmt(p)}. Hoeveel ${it[1]} kun je kopen?`,ans:q,k:"n",show:""+q,hint:`Hint: hoe vaak past ${fmt(p)} in ${fmt(B)}?`,exp:`${q} × ${fmt(p)} = ${fmt(q*p)}. Dat past, en je houdt ${fmt(e)} over.`}}
+ if(t=="y"){q=R(2,5);const tot=q*p,d=pick(C?[25,50,75,100,150,200,300]:[100,200,300,400,500,800]);let ok=Math.random()<.5;B=ok?tot+(Math.random()<.2?0:d):tot-d;if(B<100){B=tot+d;ok=true}
+  return{em:it[2].repeat(q),txt:`Je wilt ${q} ${it[1]} kopen. Ze kosten ${fmt(p)} per stuk. Je hebt ${fmt(B)}. Is dat genoeg?`,ans:B>=tot,k:"y",show:B>=tot?"ja":"nee",hint:"Hint: reken eerst uit wat alles samen kost.",exp:`${q} × ${fmt(p)} = ${fmt(tot)}. Je hebt ${fmt(B)}, dus ${B==tot?"het is precies genoeg":B>tot?"het is genoeg":"je komt "+fmt(tot-B)+" tekort"}.`}}
+ if(t=="t"){q=R(2,6);a=q*p;return{em:it[2].repeat(q),txt:`Je koopt ${q} ${it[1]}. Ze kosten ${fmt(p)} per stuk. Hoeveel moet je betalen?`,ans:a,k:"m",show:fmt(a),hint:`Hint: reken ${q} × ${fmt(p)} uit.`,exp:`${q} × ${fmt(p)} = ${fmt(a)}.`}}
+ if(t=="w"){let tot;do{q=R(1,3);tot=q*p}while(tot>=5000);const note=pick([500,1000,2000,5000].filter(n=>n>tot).slice(0,2));a=note-tot;
+  return{em:it[2].repeat(q)+"💶",txt:`Je koopt ${q==1?"een "+it[0]:q+" "+it[1]} van ${fmt(p)}${q>1?" per stuk":""} en betaalt met een briefje van ${fmt(note)}. Hoeveel wisselgeld krijg je terug?`,ans:a,k:"m",show:fmt(a),hint:"Hint: reken eerst uit wat het kost. Haal dat van het briefje af.",exp:`Kosten: ${fmt(tot)}. ${fmt(note)} − ${fmt(tot)} = ${fmt(a)}.`}}
+ const it2=pick(ALL.filter(x=>x!=it)),p2=price(it2);a=p+p2;
+ return{em:it[2]+it2[2],txt:`Je koopt een ${it[0]} van ${fmt(p)} en een ${it2[0]} van ${fmt(p2)}. Hoeveel betaal je samen?`,ans:a,k:"m",show:fmt(a),hint:"Hint: tel de twee prijzen bij elkaar op.",exp:`${fmt(p)} + ${fmt(p2)} = ${fmt(a)}.`};
+}
+function parse(s,k){s=s.toLowerCase().replace(/euro|€|\s/g,"");if(k=="n")return/^\d+$/.test(s)?+s:NaN;s=s.replace(",",".");return/^\d+(\.\d{0,2})?$/.test(s)?Math.round(parseFloat(s)*100):NaN}
+function coins(){let h="";for(let i=0;i<10;i++)h+=`<span class="co${i<good?" on":""}"></span>`;return h}
+function home(){
+ A.innerHTML=`<h1>Euro-Slim 🐷</h1><div class="pigw"><div class="pig">🐷</div></div><div class="card"><p style="text-align:center">Beantwoord <b>10 vragen goed</b> over winkelen en geld. Dan krijg je zakgeld en mag je naar de speelgoedwinkel! Hoe meer je meteen goed hebt, hoe meer zakgeld. Je mag je zakgeld ook sparen voor iets groots!</p>${S?`<p style="text-align:center">🐖 In je spaarpot: <b>${fmt(S)}</b></p>`:""}
+ <b>Rekenen met:</b><div class="seg"><button data-c="0" class="${C?"":"sel"}">Hele euro's</button><button data-c="1" class="${C?"sel":""}">Met centen</button></div><button class="btn w" id="go">Start! 🪙</button></div>`;
+ A.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{C=b.dataset.c=="1";save();home()});
+ document.getElementById("go").onclick=()=>{good=0;first=0;ask()};
+}
+function ask(){
+ cur=gen();tries=0;over=false;
+ A.innerHTML=`<div class="top"><button class="back" id="bk">← Terug</button><span class="pill">${good}/10 goed</span></div><div class="pigw" id="pw"><div class="pig" id="pig">🐷</div></div><div class="coins">${coins()}</div>
+ <div class="card"><div class="em">${cur.em}</div><div class="qt" id="qt"></div><div id="in"></div><div id="fb" role="status"></div></div>`;
+ document.getElementById("qt").textContent=cur.txt;document.getElementById("bk").onclick=home;
+ const I=document.getElementById("in");
+ if(cur.k=="y"){I.innerHTML=`<div class="row yn"><button class="btn" data-v="1">Ja</button><button class="btn" data-v="0">Nee</button></div>`;I.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>submit(b.dataset.v=="1"))}
+ else{I.innerHTML=`<div class="row"><input id="ans" type="text" inputmode="decimal" autocomplete="off" placeholder="${cur.k=="n"?"Aantal":"€ ...,.."}"><button class="btn" id="ck">OK</button></div>`;
+  const inp=document.getElementById("ans"),go=()=>{const v=parse(inp.value,cur.k);if(isNaN(v)){document.getElementById("fb").textContent="Typ een getal, bijvoorbeeld 12 of 3,50.";return}submit(v)};
+  document.getElementById("ck").onclick=go;inp.onkeydown=e=>{if(e.key=="Enter")go()};inp.focus()}
+}
+function nextBtn(){document.getElementById("in").innerHTML=`<button class="btn w" id="nx">Volgende →</button>`;document.getElementById("nx").onclick=ask}
+function submit(v){
+ if(over)return;const fb=document.getElementById("fb"),pig=document.getElementById("pig");
+ if(v===cur.ans){
+  over=true;good++;if(!tries)first++;fb.textContent=pick(["Goed zo! 🪙","Super! ⭐","Slim gerekend! 🐷"])+" "+cur.exp;
+  const c=document.createElement("span");c.className="coin";c.textContent="🪙";document.getElementById("pw").append(c);pig.classList.add("hop");
+  document.querySelector(".pill").textContent=good+"/10 goed";document.querySelector(".coins").innerHTML=coins();
+  if(good>=10){document.getElementById("in").innerHTML="";setTimeout(unlock,1200)}else nextBtn();
+ }else{
+  tries++;
+  if(tries>=2){over=true;fb.textContent="Het antwoord is "+cur.show+". "+cur.exp;nextBtn()}
+  else{fb.textContent="Niet helemaal. Probeer het nog eens! "+cur.hint;const w=document.querySelector(".card");w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake");const i=document.getElementById("ans");if(i)i.select()}
+ }
+}
+function confetti(){const em=["🪙","⭐","💶","🧸","🎉"];for(let i=0;i<34;i++){const s=document.createElement("span");s.className="cf";s.textContent=em[i%5];s.style.left=Math.random()*96+"%";s.style.animationDelay=Math.random()*.9+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),4000)}}
+function mk(){basket=[];items=SHOP.map((x,i)=>({n:x[0],e:x[1],p:x[2]*100+(C?OFF[i%5]:0),big:x[2]>=30}))}
+function unlock(){
+ const z=1000+first*100+(C?50:0);S+=z;save();
+ const o=document.createElement("div");o.className="ov";
+ o.innerHTML=`<div class="box"><div style="font-size:3rem">🎉🐷🎉</div><h2>10 goed!</h2><p>Je krijgt <b>${fmt(z)}</b> zakgeld (${first} van de 10 meteen goed).${S>z?`<br>Met je spaarpot erbij heb je nu <b>${fmt(S)}</b>.`:""}</p><button class="btn w" id="sh">Naar de winkel! 🧸</button><button class="btn w alt" id="sv">Alles sparen 🐖</button></div>`;
+ document.body.appendChild(o);confetti();
+ document.getElementById("sh").onclick=()=>{o.remove();shop()};
+ document.getElementById("sv").onclick=()=>{o.remove();mk();done()};
+}
+function shop(){mk();draw("Welkom! Waar kan ik je mee helpen? 😊")}
+function draw(msg,cls){
+ A.innerHTML=`<div class="wal">🐖 Je hebt: ${fmt(S)}</div><div class="awn"></div><div class="sign">🧸 Speelgoedwinkel De Vrolijke Draak</div>
+ <div class="kp"><div class="keeper" id="kp">🧑‍🦱</div><div class="bub" id="sm"></div></div><div id="gr"></div>
+ <div class="card"><b>Je mandje:</b> ${basket.length?basket.map(i=>items[i].e).join(" "):"leeg"}<button class="btn w" id="dn">Klaar met winkelen ✔️</button>${basket.length?"":`<button class="btn w alt" id="sv">🐖 Niets kopen, alles sparen</button>`}</div>`;
+ const sm=document.getElementById("sm"),kp=document.getElementById("kp"),gr=document.getElementById("gr");
+ sm.textContent=msg;if(cls)kp.classList.add(cls);
+ [["Voor elke dag",false],["Grote cadeaus ⭐ Spaar ervoor!",true]].forEach(([h,big])=>{
+  const d=document.createElement("div");d.className="shelf";d.innerHTML=`<h3>${h}</h3>`;const g=document.createElement("div");g.className="grid";
+  items.forEach((x,i)=>{if(x.big!=big)return;const b=document.createElement("button");b.className="it";
+   b.innerHTML=`<span>${x.e}</span><small>${x.n}</small><b>${fmt(x.p)}</b>${x.p>S?`<small class="gap">nog ${fmt(x.p-S)} sparen</small>`:""}`;
+   b.onclick=()=>{
+    if(x.p<=S){S-=x.p;save();basket.push(i);draw(pick(["Goede keuze! Nog iets? 😊","Mooi gekozen! Zal ik het inpakken? 🎁","Bedankt! Waar kan ik je nog meer mee helpen?"]),"hop")}
+    else{sm.textContent="Oei, "+x.n+" kost "+fmt(x.p)+" en je hebt "+fmt(S)+". Je moet nog "+fmt(x.p-S)+" sparen!";kp.classList.remove("hop","shake");void kp.offsetWidth;kp.classList.add("shake")}};
+   g.appendChild(b)});
+  d.appendChild(g);gr.appendChild(d)});
+ document.getElementById("dn").onclick=done;const sv=document.getElementById("sv");if(sv)sv.onclick=done;
+}
+const FX={stuiterbal:["bounce","⭐ ✨","Boing boing boing!"],springtouw:["bounce","💨 ⭐","Hop hop hop! Hoe vaak kun jij springen?"],kaartspel:["wiggle","♠️ ♥️ ♦️ ♣️","Tadaa! Een goocheltruc met kaarten!"],modelauto:["drive","💨","Brrrmm! Daar gaat je modelauto!"],stripboek:["flip","💥 ⭐","Omslaan... POW! Wat een spannend verhaal!"],dinosaurus:["roar","🦴 💥","RAAAAR! Jouw dino is de baas!"],knuffel:["hug","❤️ 💕","Knuffel! Je krijgt een dikke knuffel terug."],puzzel:["spin","🧩 ✨","Klik! Het laatste puzzelstukje past!"],vlieger:["fly","☁️ ✨","Wiii! De vlieger zweeft hoog in de lucht."],voetbal:["kick","⭐ ✨","GOAAAL! Wat een schot!"],tekenset:["wiggle","🌈 🎨 ✏️","Tijd voor een kunstwerk!"],raket:["launch","🔥 ⭐","3, 2, 1... LIFT-OFF! Naar de maan!"],legoset:["pop","🧱 ✨","Klik klak! Je bouwt iets geweldigs."],bordspel:["spin","🎲 ⭐","Gooi de dobbelsteen! Wie wint er?"],step:["drive","💨","Zoef! Door het park op je step."],skateboard:["drive","💨 ⭐","Kijk eens wat een stoere trucs!"],drone:["hover","💨","Bzzzz... je drone vliegt boven de bomen."],poppenhuis:["pop","💡 ✨","Kom binnen! Alles is zo gezellig ingericht."],treinbaan:["drive","☁️","Tjoeke-tjoeke! Alle passagiers instappen!"],spelcomputer:["pop","🕹️ ⭐","Press start! Level 1 gehaald!"],"grote legoburcht":["pop","🧱 ✨","Wat een enorme burcht! Alle ridders zijn welkom."],fiets:["drive","💨 ⭐","Kring-kring! Een mooie fietstocht."]};
+function stageHTML(){return`<div class="card" style="margin-bottom:12px"><div class="stage" id="stg"><div class="sp" id="sp">🛍️</div></div><div class="bub" id="fx" style="margin:10px 0 12px">Tik op iets wat je gekocht hebt!</div><div class="tiles">${basket.map((i,k)=>`<button class="tile" data-k="${k}"><span>${items[i].e}</span><small>${items[i].n}</small></button>`).join("")}</div></div>`}
+function stageInit(){
+ let ck=0;
+ const play=k=>{ck=k;const x=items[basket[k]],f=FX[x.n]||["pop","✨","Wat een mooi cadeau!"],sp=document.getElementById("sp"),stg=document.getElementById("stg");
+  sp.textContent=x.e;sp.className="sp";void sp.offsetWidth;sp.classList.add("a-"+f[0]);document.getElementById("fx").textContent=f[2];
+  document.querySelectorAll(".tile").forEach((t,j)=>t.classList.toggle("sel",j==k));
+  for(let n=0;n<10;n++){const p=document.createElement("span");p.className="pt";p.textContent=pick(f[1].split(" "));const a=Math.random()*6.28,r=70+Math.random()*80;p.style.setProperty("--dx",Math.cos(a)*r+"px");p.style.setProperty("--dy",(Math.sin(a)*r*.6-50)+"px");stg.append(p);setTimeout(()=>p.remove(),1000)}
+ };
+ document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>play(+t.dataset.k));
+ document.getElementById("sp").onclick=()=>play(ck);
+ setTimeout(()=>play(0),300);
+}
+function done(){
+ save();const sp=basket.reduce((t,i)=>t+items[i].p,0),nx=items.filter(x=>x.p>S).sort((a,b)=>a.p-b.p)[0];
+ A.innerHTML=`<h1>${basket.length?"Fijne aankopen! 🛍️":"Slim gespaard! 🐖"}</h1><div class="kp"><div class="keeper">🧑‍🦱</div><div class="bub">${basket.length?"Bedankt voor je bezoek! Tot de volgende keer!":"Sparen is slim! Kom maar terug als je genoeg hebt voor iets groots."}</div></div>
+ ${basket.length?stageHTML():""}<div class="card">${basket.length?basket.map(i=>`<div class="line"><span>${items[i].e} ${items[i].n}</span><b>${fmt(items[i].p)}</b></div>`).join("")+`<div class="line"><span>Samen uitgegeven</span><b>${fmt(sp)}</b></div>`:""}<div class="line"><span>🐖 In je spaarpot</span><b>${fmt(S)}</b></div>
+ ${nx?`<p style="margin-top:10px">Volgend doel: ${nx.e} ${nx.n}. Nog ${fmt(nx.p-S)} sparen!</p>`:""}
+ <button class="btn w" id="ag">Nog een rondje 🪙</button><button class="btn w alt" id="hm">Terug</button></div>`;
+ document.getElementById("ag").onclick=()=>{good=0;first=0;ask()};document.getElementById("hm").onclick=home;
+ if(basket.length)stageInit();
+}
+home();
+</script></body></html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Woordjager</title>
+<meta name="claude:search" content="Dutch grammar practice game for children around 8 with Christmas sentences. Shows a sentence and asks the child to tap the persoonsvorm, lidwoorden, zelfstandige naamwoorden or bijvoeglijke naamwoorden, or to decide if the sentence is tegenwoordige tijd or verleden tijd. Counts words found, shows confetti and stars, tracks progress per type. Woordjager, taalspel, kerst.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{--bg:#fff4e0;--card:#fff;--fg:#2b2340;--mut:#7a7092;--line:#e6d8bd;--acc:#7c4dff;--ok:#2bb673;--bad:#ef5b5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1830;--card:#2a2344;--fg:#f5f0ff;--mut:#b4a8d6;--line:#40375f;--acc:#9b7bff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1830;--card:#2a2344;--fg:#f5f0ff;--mut:#b4a8d6;--line:#40375f;--acc:#9b7bff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;font-weight:600}
+#app{max-width:520px;margin:0 auto;padding:16px 14px 28px}
+h1{font-size:2rem;font-weight:900;margin:6px 0 2px;text-align:center}
+h2{font-size:1.3rem;font-weight:900;margin:4px 0 12px}
+p{margin:0 0 12px;color:var(--mut)}
+button{font:inherit;font-weight:800;color:inherit;cursor:pointer}
+.big{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px 16px;border:3px solid var(--c,var(--acc));background:var(--card);border-radius:18px;font-size:1.15rem;text-align:left}
+.big small{display:block;font-weight:600;color:var(--mut);font-size:.8rem}
+.big .e{font-size:1.8rem}
+.big.mix{background:var(--acc);color:#fff;border-color:var(--acc)}
+.big.mix small{color:#efe9ff}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.back{border:0;background:var(--card);border-radius:12px;padding:8px 14px;font-size:1rem}
+.pill{background:var(--card);border:3px solid var(--acc);border-radius:999px;padding:6px 16px;font-size:1.15rem}
+.q{font-size:1.5rem;font-weight:900;margin:14px 0 4px;line-height:1.2}
+.tip{background:var(--card);border-radius:14px;padding:10px 12px;margin:8px 0 18px;color:var(--mut);font-size:.95rem}
+#words{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:8px 0 14px}
+.w,.sw{border:3px solid var(--line);background:var(--card);border-radius:14px;padding:9px 12px;font-size:1.4rem;font-weight:800}
+.sw{border-color:transparent;padding:4px 3px}
+.w.ok,.sw.ok{background:var(--ok);border-color:var(--ok);color:#fff;animation:pop .4s}
+.sw.ok{padding:4px 10px}
+.w.bad,.big.bad{border-color:var(--bad);animation:sh .35s}
+@keyframes pop{40%{transform:scale(1.35) rotate(-4deg)}}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#fb{min-height:1.6em;text-align:center;font-weight:800;margin-top:10px}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.row{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.row b{font-size:1.05rem}.row span{color:var(--mut);font-size:.85rem}
+.ov{position:fixed;inset:0;background:rgba(30,20,60,.65);display:flex;align-items:center;justify-content:center;z-index:5;padding:20px}
+.box{background:var(--card);border-radius:26px;padding:26px 22px;text-align:center;max-width:340px;width:100%}
+.stars{font-size:3rem;animation:grow .7s}
+@keyframes grow{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.3)}}
+.go{margin-top:14px;border:0;background:var(--acc);color:#fff;border-radius:16px;padding:13px 26px;font-size:1.15rem}
+.cf{position:fixed;top:-40px;z-index:6;font-size:1.6rem;pointer-events:none;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+.reset{border:2px solid var(--line);background:none;border-radius:12px;padding:8px 14px;color:var(--mut);margin-top:8px}
+@media(prefers-reduced-motion:reduce){.w,.sw,.big,.stars,.cf{animation:none}.cf{display:none}}
+</style></head><body><div id="app"></div>
+<script>
+const CAT={
+p:{n:"persoonsvorm",h:"Alleen de persoonsvorm",e:"🏃",c:"#e0457b",q:"Vind de persoonsvorm!",s:"persoonsvorm",t:"Maak er een ja/nee-vraag van: 'Brengt de kerstman cadeautjes?' Het woord dat vooraan komt is de persoonsvorm. Er is er maar één!"},
+l:{n:"lidwoorden",h:"Alleen lidwoorden",e:"🎩",c:"#3b82f6",s:"lidwoord",t:"Lidwoorden zijn de, het en een."},
+z:{n:"zelfstandige naamwoorden",h:"Alleen zelfstandige naamwoorden",e:"🎁",c:"#e08a00",s:"zelfstandig naamwoord",t:"Je kunt er de of het voor zetten: de kerstman, het rendier."},
+b:{n:"bijvoeglijke naamwoorden",h:"Alleen bijvoeglijke naamwoorden",e:"🌟",c:"#8e44ad",s:"bijvoeglijk naamwoord",t:"Een bijvoeglijk naamwoord zegt hoe iets is: gouden, groot, warm."},
+t:{n:"tegenwoordige of verleden tijd",h:"Nu of vroeger? (tijd)",e:"⏰",c:"#0e7c86",q:"Is deze zin tegenwoordige of verleden tijd?",t:"Kijk naar de persoonsvorm. Tegenwoordige tijd: het gebeurt nu (brengt, hangt). Verleden tijd: het is al gebeurd (bracht, hing, dronk)."}};
+const K=Object.keys(CAT);
+const S=`t De|l kerstman|z brengt|p cadeautjes|z naar|- de|l kinderen.|z
+t Een|l elfje|z hangt|p een|l gouden|b bal|z in|- de|l boom.|z
+t Het|l kleine|b rendier|z trekt|p de|l zware|b slee.|z
+t De|l kinderen|z zingen|p een|l mooi|b kerstlied.|z
+t Mama|z bakt|p lekkere|b koekjes|z in|- de|l warme|b oven.|z
+t Papa|z zet|p een|l grote|b kerstboom|z in|- de|l kamer.|z
+t De|l sneeuw|z valt|p zacht|- op|- het|l witte|b dak.|z
+t Het|l meisje|z schrijft|p een|l lange|b brief|z aan|- de|l kerstman.|z
+t De|l jongen|z drinkt|p warme|b chocolademelk|z met|- slagroom.|z
+t De|l engel|z staat|p op|- de|l hoge|b top|z van|- de|l boom.|z
+t Wij|- eten|p een|l heerlijke|b kerstmaaltijd.|z
+t De|l sterren|z schijnen|p helder|- aan|- de|l donkere|b hemel.|z
+t Opa|z leest|p een|l spannend|b verhaal|z bij|- de|l open|b haard.|z
+t De|l elfen|z maken|p mooi|b speelgoed|z in|- de|l werkplaats.|z
+t De|l sneeuwpop|z draagt|p een|l rode|b sjaal.|z
+t De|l kerstklokken|z luiden|p luid|- in|- de|l stille|b nacht.|z
+t De|l vogels|z zoeken|p brood|z in|- de|l witte|b sneeuw.|z
+t Het|l huis|z ruikt|p naar|- verse|b koekjes.|z
+t De|l kerstman|z woont|p in|- een|l koud|b land.|z
+t Het|l rendier|z heeft|p een|l felrode|b neus.|z
+t De|l kinderen|z wachten|p op|- de|l grote|b dag.|z
+t Ik|- zie|p een|l glanzende|b bal|z in|- de|l boom.|z
+v Het|l rendier|z dronk|p water|z uit|- een|l emmer.|z
+v De|l kerstman|z reed|p met|- zijn|- slee|z over|- de|l daken.|z
+v Een|l elf|z vond|p een|l klein|b cadeau|z onder|- de|l boom.|z
+v De|l kinderen|z zongen|p een|l vrolijk|b lied|z bij|- de|l boom.|z
+v Gisteren|- bakte|p mama|z een|l grote|b taart.|z
+v De|l sneeuw|z bedekte|p het|l hele|b dorp.|z
+v Het|l meisje|z schreef|p een|l mooie|b kaart|z voor|- oma.|z
+v Papa|z hing|p de|l gekleurde|b lichtjes|z in|- de|l boom.|z
+v De|l jongen|z kreeg|p een|l nieuwe|b fiets|z van|- de|l kerstman.|z
+v Gisteren|- kocht|p opa|z een|l dikke|b kerstboom.|z
+v De|l engel|z zweefde|p boven|- de|l donkere|b stal.|z
+v De|l herders|z liepen|p door|- het|l koude|b veld.|z
+v Wij|- aten|p een|l warme|b soep|z met|- brood.|z
+v De|l elfen|z wikkelden|p de|l mooie|b cadeaus|z in|- glanzend|b papier.|z
+v Het|l kind|z zag|p de|l felle|b ster|z aan|- de|l hemel.|z
+v De|l kerstman|z lachte|p vrolijk|- naar|- de|l kinderen.|z
+v De|l herder|z had|p een|l klein|b lammetje.|z
+v Het|l was|p een|l koude|b nacht.|z`.split("\n").map(l=>{const a=l.split(" ");return{t:a[0],w:a.slice(1).map(x=>{const i=x.lastIndexOf("|");return{w:x.slice(0,i),t:x.slice(i+1)}})}});
+const A=document.getElementById("app");
+let st={c:{},stars:0,rounds:0};
+try{const x=JSON.parse(localStorage.getItem("wj")||"null");if(x)st=x}catch(e){}
+K.forEach(k=>{st.c[k]=st.c[k]||{f:0,m:0,r:0,p:0}});
+const save=()=>{try{localStorage.setItem("wj",JSON.stringify(st))}catch(e){}};
+let mode,cur,last=-1;
+const err=k=>{const c=st.c[k];return c.f+c.m?c.m/(c.f+c.m):0};
+function home(){
+ A.innerHTML=`<h1>Woordjager 🎄</h1><p style="text-align:center">Kerstzinnen: tik op de goede woorden!</p>
+ <button class="big mix" data-m="mix"><span class="e">🎲</span><span>Slimme mix<small>Je oefent vaker wat je moeilijk vindt</small></span></button>`+
+ K.map(k=>`<button class="big" style="--c:${CAT[k].c}" data-m="${k}"><span class="e">${CAT[k].e}</span><span>${CAT[k].h}<small>${CAT[k].t.split(". ")[0].replace(/\.$/,"")}.</small></span></button>`).join("")+
+ `<button class="big" data-m="prog"><span class="e">📊</span><span>Mijn voortgang<small>⭐ ${st.stars} sterren verdiend</small></span></button>`;
+}
+function pick(){
+ let k=mode;
+ if(mode=="mix"){const w=K.map(x=>1+3*err(x)),t=w.reduce((a,b)=>a+b);let r=Math.random()*t;k=K[w.findIndex(x=>(r-=x)<0)]||K[0]}
+ const ids=S.map((s,i)=>i).filter(i=>i!=last&&(k=="t"||S[i].w.some(x=>x.t==k)));
+ last=ids[Math.floor(Math.random()*ids.length)];
+ const s=S[last];
+ cur={k,s:s.w,tense:s.t,found:new Set(),bad:0,n:k=="t"||k=="p"?1:s.w.filter(x=>x.t==k).length,done:false};
+}
+function play(){
+ pick();const C=CAT[cur.k],T=cur.k=="t";
+ A.innerHTML=`<div class="top"><button class="back" data-m="home">← Terug</button><span class="pill" id="cnt"></span></div>
+ <div class="q">${C.q||"Vind alle "+C.n+"!"} ${C.e}</div><div class="tip">💡 ${C.t}</div><div id="words"></div>`+
+ (T?`<button class="big" style="--c:#e08a00" data-ans="t"><span class="e">☀️</span><span>Tegenwoordige tijd<small>Het gebeurt nu</small></span></button>
+ <button class="big" style="--c:#6c5ce7" data-ans="v"><span class="e">🕰️</span><span>Verleden tijd<small>Het is al gebeurd</small></span></button>`:"")+`<div id="fb"></div>`;
+ const box=document.getElementById("words");
+ cur.s.forEach((x,i)=>{const b=document.createElement(T?"span":"button");b.className=T?"sw"+(x.t=="p"?" p":""):"w";b.textContent=x.w;b.dataset.i=i;box.appendChild(b)});
+ count();
+}
+function count(){document.getElementById("cnt").textContent=cur.found.size+"/"+cur.n+" gevonden"}
+function tap(b){
+ if(cur.done||b.classList.contains("ok"))return;
+ const i=+b.dataset.i,x=cur.s[i],C=CAT[cur.k],fb=document.getElementById("fb");
+ if(x.t==cur.k){
+  cur.found.add(i);st.c[cur.k].f++;b.classList.add("ok");count();fb.textContent="Goed zo! ✨";
+  if(cur.found.size==cur.n)finish();
+ }else{
+  cur.bad++;st.c[cur.k].m++;b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");
+  fb.textContent="Dat is geen "+C.s+". Probeer nog eens!";
+ }
+ save();
+}
+function ans(b){
+ if(cur.done)return;const fb=document.getElementById("fb");
+ if(b.dataset.ans==cur.tense){
+  cur.found.add(0);st.c.t.f++;document.querySelectorAll(".sw.p").forEach(x=>x.classList.add("ok"));count();fb.textContent="Goed zo! ✨";finish();
+ }else{
+  cur.bad++;st.c.t.m++;b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");
+  fb.textContent="Kijk naar de persoonsvorm in de zin. Is dat nu of vroeger? 🔍";
+ }
+ save();
+}
+function finish(){
+ cur.done=true;const c=st.c[cur.k];c.r++;st.rounds++;if(!cur.bad)c.p++;
+ const n=cur.bad==0?3:cur.bad<=2?2:1;st.stars+=n;save();
+ const m=cur.k=="t"?"De zin staat in de "+(cur.tense=="t"?"tegenwoordige":"verleden")+" tijd.":cur.k=="p"?"Je vond de persoonsvorm.":"Alle "+CAT[cur.k].n+" gevonden.";
+ const o=document.createElement("div");o.className="ov";
+ o.innerHTML=`<div class="box"><div class="stars">${"⭐".repeat(n)}</div><h2 style="margin-top:10px">${["Goed geprobeerd!","Goed gedaan!","Fantastisch!"][n-1]}</h2><p>${m}${cur.bad?"":" Zonder fouten!"}</p><button class="go" id="nx">Volgende zin</button></div>`;
+ document.body.appendChild(o);
+ const em=["⭐","✨","🎄","❄️","🎁"];
+ for(let i=0;i<34;i++){const s=document.createElement("span");s.className="cf";s.textContent=em[i%5];s.style.left=Math.random()*96+"%";s.style.animationDelay=Math.random()*.9+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),4000)}
+ document.getElementById("nx").onclick=()=>{o.remove();play()};
+}
+function prog(){
+ let rows=K.map(k=>{const c=st.c[k],tot=c.f+c.m,acc=tot?Math.round(100*c.f/tot):null;return{k,c,acc}});
+ const played=rows.filter(r=>r.c.r>=2&&r.acc!==null);
+ const worst=played.length>1?played.reduce((a,b)=>a.acc<=b.acc?a:b).k:null;
+ A.innerHTML=`<div class="top"><button class="back" data-m="home">← Terug</button><span class="pill">⭐ ${st.stars}</span></div><h2>Mijn voortgang</h2><p>${st.rounds} zinnen gespeeld</p>`+
+ rows.map(r=>{const C=CAT[r.k];return`<div class="row" style="--c:${C.c}"><b>${C.e} ${C.n[0].toUpperCase()+C.n.slice(1)}</b><div class="bar"><i style="width:${r.acc||0}%"></i></div><span>${r.acc===null?"Nog niet geoefend":r.acc+"% goed · "+r.c.p+" van "+r.c.r+" zinnen foutloos"}</span>${r.k==worst?`<div style="margin-top:6px;font-weight:800">💪 Dit is nog lastig. Oefen het eens apart!</div>`:""}</div>`}).join("")+
+ `<button class="reset" id="rs">Alles wissen</button>`;
+ const b=document.getElementById("rs");
+ b.onclick=()=>{if(b.dataset.s){st={c:{},stars:0,rounds:0};K.forEach(k=>st.c[k]={f:0,m:0,r:0,p:0});save();prog()}else{b.dataset.s=1;b.textContent="Zeker weten? Tik nog eens"}};
+}
+A.addEventListener("click",e=>{
+ const m=e.target.closest("[data-m]");
+ if(m){const v=m.dataset.m;if(v=="home")home();else if(v=="prog")prog();else{mode=v;play()}return}
+ const a=e.target.closest("[data-ans]");if(a){ans(a);return}
+ const w=e.target.closest(".w");if(w)tap(w);
+});
+home();
+</script></body></html>
